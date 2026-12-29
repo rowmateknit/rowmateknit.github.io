@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개단짝">
+<meta name="app-version" content="2026.12.29.1">
 <title>뜨개단짝 · rowmate</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23FFE45C%22/%3E%3Cg%20transform%3D%22translate%285.6%204.4%29%20scale%28.92%29%22%20fill%3D%22none%22%20stroke%3D%22%237C66C9%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2041C9%2032%203%2022%205.5%2014C8%206%2017.5%206%2020%2015C22.5%206%2032%206%2034.5%2014C37%2022%2031%2032%2020%2041%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -321,6 +322,19 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 .x:disabled{opacity:.25}
 .authwrap{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--paper);overflow-y:auto}
 .welist{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}.welist li{padding:10px 12px;border-radius:12px;background:var(--paper);font-size:14px;color:var(--muted);line-height:1.45}.welist b{display:block;color:var(--ink);font-size:15px}
+.upbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:99;display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--ink);color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.upbar button{border:0;border-radius:10px;padding:7px 12px;background:#FFE45C;color:#352B2A;font-weight:800;white-space:nowrap}.upbar button.x{background:none;color:#fff;padding:4px 6px}
+.histcur{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:var(--accent-soft);margin:10px 0}.histcur span{font-size:13px;color:var(--muted)}
+.histitem{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;width:100%;text-align:left;padding:12px;margin:6px 0;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.histitem .ht{font-weight:800}.histitem .hr{color:var(--ink)}.histitem .hs{grid-column:1/-1;font-size:12.5px;color:var(--muted)}
+.docwrap{position:fixed;inset:0;z-index:95;background:rgba(30,24,20,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.doccard{width:100%;max-width:640px;max-height:100%;display:flex;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden}
+.dochead{display:flex;align-items:center;padding:8px 8px 8px 20px;border-bottom:1px solid var(--line)}.dochead h2{flex:1;margin:0;font-size:19px}
+.docbody{overflow-y:auto;padding:16px 20px 28px;font-size:14px;line-height:1.65;color:var(--ink)}
+.docbody h3{font-size:15px;margin:18px 0 6px}.docbody ul{margin:0;padding-left:18px}.docbody li{margin:3px 0}.docbody p{margin:6px 0}.docbody a{color:var(--accent)}
+.authcard .link.inl,.link.inl{display:inline;width:auto;margin:0;padding:0;min-height:0;font-size:inherit;vertical-align:baseline}
+.authcard .polinks .link{display:inline;width:auto;margin:0;padding:4px 2px;font-size:12.5px;color:var(--muted)}
+.polinks{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}.polinks .link{font-size:12.5px;color:var(--muted)}
 .authcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px}
 .authcard h1{margin:0 0 4px;font:400 26px var(--display)}
 .authcard .lead{margin:0 0 20px;color:var(--muted);font-size:14px}
@@ -558,6 +572,7 @@ function loadLocal(uidKey) {
   try { projects = JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { projects = {}; }
   try { ui = Object.assign(ui, JSON.parse(localStorage.getItem(LSUI) || '{}')); } catch (e) {}
   ui.part = ui.part || {}; ui.zoom = ui.zoom || {};
+  try { keepBase(); } catch (e) {}
 }
 const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(projects)); } catch (e) {} };
 const saveUI = () => { try { localStorage.setItem(LSUI, JSON.stringify(ui)); } catch (e) {} };
@@ -578,16 +593,132 @@ const delKey = () => 'knit.pendingDel:' + (me ? me.id : '');
 function getDel() { try { return JSON.parse(localStorage.getItem(delKey()) || '[]'); } catch (e) { return []; } }
 function setDel(a) { try { localStorage.setItem(delKey(), JSON.stringify(a)); } catch (e) {} }
 
+/* ---------- 앱 버전 · 데이터 버전 ---------- */
+const APP_VER = (document.querySelector('meta[name="app-version"]') || {}).content || '0';
+const DATA_VER = 2;          /* 저장 형식이 바뀔 때만 올려요 */
+let appOld = false;          /* 더 새 버전이 저장한 기록을 만나면 덮어쓰지 않도록 멈춰요 */
+function showUpdateBar(force) {
+  if (document.querySelector('.upbar')) return;
+  const bar = h('div', { class: 'upbar', role: 'status' }, h('span', {}, force ? '새 버전에서 저장된 기록이 있어요. 새로고침해야 이어서 저장돼요' : '새 버전이 나왔어요'),
+    h('button', { type: 'button', onclick: async () => { try { if (!appOld) await flush(); } catch (e) {} location.reload(); } }, '새로고침'),
+    force ? null : h('button', { type: 'button', class: 'x', 'aria-label': '닫기', onclick: () => bar.remove() }, '✕'));
+  document.body.append(bar);
+}
+let verChecked = 0;
+async function checkVersion() {
+  if (Date.now() - verChecked < 5 * 60 * 1000) return; verChecked = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = (await r.text()).match(/<meta name="app-version" content="([^"]+)"/);
+    if (m && m[1] !== APP_VER) showUpdateBar(false);
+  } catch (e) {}
+}
+setInterval(checkVersion, 15 * 60 * 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+
+/* ---------- 되돌리기: 바뀌기 전 상태를 30일 동안 보관해요 (이 기기 + 내 계정) ---------- */
+const HIST_DAYS = 30, HIST_MAX = 40;
+const histKey = pid => 'hist:' + pid;
+const lastSnap = {}, baseState = {};
+let snapQ = Promise.resolve();
+function snap(p, reason, data) {
+  if (!p || !p.id) return snapQ;
+  const copy = clone(data || p), t = Date.now(); lastSnap[p.id] = t;
+  return (snapQ = snapQ.then(() => snapNow(p, reason, copy, t)).catch(() => {}));
+}
+async function snapNow(p, reason, data, t) {
+  const ent = { t, reason: reason || '자동 저장', data };
+  delete ent.data.dv;
+  try {
+    const cut = Date.now() - HIST_DAYS * 864e5, list = ((await idb.get(histKey(p.id))) || []).filter(e => e.t > cut);
+    const same = x => { const a = clone(x); delete a.u; return JSON.stringify(a); };
+    if (list[0] && same(list[0].data) === same(ent.data)) { if (!/자동/.test(ent.reason)) { list[0].reason = ent.reason; list[0].t = ent.t; await idb.put(histKey(p.id), list); } return; }
+    list.unshift(ent); await idb.put(histKey(p.id), list.slice(0, HIST_MAX));
+    const idx = (await idb.get('hist:index')) || {}; idx[p.id] = { name: p.name, t: ent.t }; await idb.put('hist:index', idx);
+  } catch (e) {}
+  if (sb && me && !appOld) { try { await sb.from('project_history').insert({ user_id: me.id, project_id: p.id, reason: ent.reason, data: ent.data, created_at: new Date(ent.t).toISOString() }); } catch (e) {} }
+  lastSnap[p.id] = ent.t;
+}
+/* 한동안 손대지 않던 프로젝트를 다시 고치기 시작하면, 고치기 전 모습을 자동으로 남겨요 */
+function autoSnap(p) {
+  const prev = baseState[p.id], idle = Date.now() - ((prev && prev.u) || p.u || 0), since = Date.now() - (lastSnap[p.id] || 0);
+  if (prev && idle > 30 * 60 * 1000 && since > 30 * 60 * 1000) snap(p, '자동 저장', prev);
+}
+const keepBase = () => Object.values(projects).forEach(p => { baseState[p.id] = clone(p); });
+async function histList(pid) {
+  const out = [], seen = new Set();
+  try { ((await idb.get(histKey(pid))) || []).forEach(e => { seen.add(Math.round(e.t / 1000)); out.push(Object.assign({ src: 'local' }, e)); }); } catch (e) {}
+  if (sb && me) {
+    try {
+      const { data, error } = await sb.from('project_history').select('id,project_id,reason,created_at').eq('project_id', pid).order('created_at', { ascending: false }).limit(60);
+      if (!error) (data || []).forEach(r => { const t = Date.parse(r.created_at); if (!seen.has(Math.round(t / 1000))) out.push({ src: 'cloud', id: r.id, t, reason: r.reason }); });
+    } catch (e) {}
+  }
+  return out.filter(e => e.t > Date.now() - HIST_DAYS * 864e5).sort((a, b) => b.t - a.t);
+}
+async function histData(e) {
+  if (e.data) return e.data;
+  try { const { data, error } = await sb.from('project_history').select('data').eq('id', e.id).single(); if (!error && data) return data.data; } catch (x) {}
+  return null;
+}
+async function histProjects() {
+  const ids = new Map();
+  try { Object.entries((await idb.get('hist:index')) || {}).forEach(([id, v]) => ids.set(id, v)); } catch (e) {}
+  if (sb && me) {
+    try {
+      const { data, error } = await sb.from('project_history').select('project_id,data->>name,created_at').order('created_at', { ascending: false }).limit(300);
+      if (!error) (data || []).forEach(r => { if (!ids.has(r.project_id)) ids.set(r.project_id, { name: r.name, t: Date.parse(r.created_at) }); });
+    } catch (e) {}
+  }
+  return [...ids.entries()].map(([id, v]) => ({ id, name: (projects[id] && projects[id].name) || v.name || '이름 없는 프로젝트', t: v.t, gone: !projects[id] })).sort((a, b) => b.t - a.t);
+}
+async function histCleanup() {
+  if (!sb || !me) return;
+  try { await sb.from('project_history').delete().lt('created_at', new Date(Date.now() - HIST_DAYS * 864e5).toISOString()); } catch (e) {}
+}
+const fmtWhen = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function histSummary(d) {
+  if (!d || !d.parts) return '';
+  const parts = d.parts.filter(x => x.kind !== 'prep');
+  return parts.length ? parts.slice(0, 3).map(x => `${x.name} ${x.cur || 1}${x.chart && x.chart.rows ? '/' + ((x.chart.extra || []).length && x.chart.multi === 'seq' ? x.chart.extra[x.chart.extra.length - 1].rowEnd : x.chart.rows) : ''}단`).join(' · ') + (parts.length > 3 ? ` 외 ${parts.length - 3}개` : '') : '부위 없음';
+}
+async function openRestore(pid) {
+  const s = openSheet('이전 상태로 되돌리기');
+  const body = s.body; body.replaceChildren(h('p', { class: 'hint' }, '불러오는 중…'));
+  const showProj = async id => {
+    const list = await histList(id), cur = projects[id];
+    body.replaceChildren(
+      h('p', { class: 'hint', style: 'margin-top:0' }, '설정을 바꾸거나 지우기 전, 다른 기기 기록으로 바뀌기 전, 오래 쉬었다가 다시 뜨기 시작할 때의 모습을 30일 동안 보관해요. 골라서 되돌려도 지금 모습은 다시 보관돼요.'),
+      cur ? h('div', { class: 'histcur' }, h('b', {}, '지금'), h('span', {}, histSummary(cur))) : null,
+      ...(list.length ? list.map(e => h('button', { class: 'histitem', type: 'button', onclick: () => restore(id, e) },
+        h('span', { class: 'ht' }, fmtWhen(e.t)), h('span', { class: 'hr' }, e.reason || '자동 저장'), e.data ? h('span', { class: 'hs' }, histSummary(e.data)) : h('span', { class: 'hs' }, '내 계정에 보관됨'))) : [h('p', { class: 'hint' }, '아직 보관된 이전 상태가 없어요.')]));
+  };
+  const restore = async (id, e) => {
+    const d = await histData(e); if (!d) { toast('이 기록을 불러오지 못했어요'); return; }
+    if (!await askConfirm(`${fmtWhen(e.t)} 상태로 되돌릴까요?\n${histSummary(d)}\n지금 모습은 따로 보관돼요.`, '되돌리기')) return;
+    if (projects[id]) await snap(projects[id], '되돌리기 전');
+    const q = clone(d); q.id = id; projects[id] = q; removeFromDel(id); baseState[id] = clone(q); touch(q);
+    s.close(); ui.active = id; saveUI(); route(); toast('되돌렸어요');
+  };
+  if (pid) return showProj(pid);
+  const ps = await histProjects();
+  body.replaceChildren(h('p', { class: 'hint', style: 'margin-top:0' }, '되돌릴 프로젝트를 골라 주세요. 지운 프로젝트도 30일 안에는 되살릴 수 있어요.'),
+    ...(ps.length ? ps.map(x => h('button', { class: 'histitem', type: 'button', onclick: () => showProj(x.id) }, h('span', { class: 'ht' }, x.name), h('span', { class: 'hr' }, x.gone ? '지운 프로젝트' : '마지막 보관 ' + fmtWhen(x.t)))) : [h('p', { class: 'hint' }, '아직 보관된 기록이 없어요.')]));
+}
+function removeFromDel(id) { setDel(getDel().filter(d => d.id !== id)); }
+
+
 function touch(p) {
+  autoSnap(p); baseState[p.id] = clone(p);
   p.u = Date.now(); saveLocal();
   if (syncOn) { dirty.add(p.id); clearTimeout(flushT); flushT = setTimeout(flush, 700); }
 }
 async function flush() {
-  if (!syncOn || !sb || !me) return;
+  if (!syncOn || !sb || !me || appOld) return;
   if (flushing) { await flushing; if (!dirty.size && !getDel().length && !dictDirty) return; }
   flushing = (async () => {
     let failed = false;
-    const rows = [...dirty].filter(id => projects[id]).map(id => ({ user_id: me.id, id, data: clone(projects[id]), updated_at: projects[id].u || Date.now(), deleted: false }));
+    const rows = [...dirty].filter(id => projects[id]).map(id => ({ user_id: me.id, id, data: Object.assign(clone(projects[id]), { dv: DATA_VER, av: APP_VER }), updated_at: projects[id].u || Date.now(), deleted: false }));
     const dels = getDel();
     const delRows = dels.map(d => ({ user_id: me.id, id: d.id, data: { id: d.id }, updated_at: d.t, deleted: true }));
     const sendDict = dictDirty; dictDirty = false;
@@ -618,12 +749,13 @@ function mergeRow(r) {
   if (r.id === DICT_ID) { mergeDictRow(r); return false; }
   const l = projects[r.id], rt = Number(r.updated_at) || 0, lt = l ? (l.u || 0) : 0;
   if (r.deleted) {
-    if (l && rt >= lt) { delete projects[r.id]; dirty.delete(r.id); if (ui.active === r.id) { ui.active = null; saveUI(); } return true; }
+    if (l && rt >= lt) { snap(l, '다른 기기에서 지우기 전'); delete projects[r.id]; dirty.delete(r.id); if (ui.active === r.id) { ui.active = null; saveUI(); } return true; }
     if (l && lt > rt) dirty.add(r.id);
     return false;
   }
   if (getDel().some(d => d.id === r.id)) return false;
-  if (!l || rt > lt) { const d = clone(r.data); d.u = rt; projects[r.id] = d; dirty.delete(r.id); return true; }
+  if (r.data && (r.data.dv || 0) > DATA_VER) { appOld = true; showUpdateBar(true); }
+  if (!l || rt > lt) { if (l && Date.now() - (lastSnap[r.id] || 0) > 10 * 60 * 1000 && JSON.stringify(l.parts) !== JSON.stringify(r.data.parts)) snap(l, '다른 기기 기록으로 바뀌기 전'); const d = clone(r.data); d.u = rt; projects[r.id] = d; baseState[r.id] = clone(d); dirty.delete(r.id); return true; }
   if (lt > rt) dirty.add(r.id);
   return false;
 }
@@ -688,7 +820,7 @@ async function startSync() {
   if (!await checkSession()) { relogin(); return; }
   const slowT = setTimeout(() => { if (syncState !== 'synced') setSync('slow'); }, 8000);
   await pull();
-  clearTimeout(slowT);
+  clearTimeout(slowT); histCleanup(); checkVersion();
   try {
     if (chan) sb.removeChannel(chan);
     chan = sb.channel('projects-' + me.id)
@@ -761,18 +893,34 @@ async function ensureSource(p) {
   if (inflight[p.id]) return inflight[p.id];
   inflight[p.id] = (async () => {
     let rec = await idb.get(p.id);
-    if (cl && (!rec || rec.stamp !== cl.stamp)) {
+    if (cl && !p.fileLocal && (!rec || rec.stamp !== cl.stamp)) {
       const got = await cloudGet(cl);
       if (got) { rec = got; await idb.put(p.id, rec); chartCache.clear(); toast('도안 파일을 내 계정에서 불러왔어요'); }
     }
     sources[p.id] = rec ? await buildSource(rec) : null;
     /* 예전에 이 기기에만 저장된 파일은 내 계정에도 올려 둬요 */
-    if (rec && p.file && !p.file.cloud) cloudSave(p, rec);
+    if (rec && p.file && !p.file.cloud && !p.fileLocal) cloudSave(p, rec);
     return sources[p.id];
   })();
   try { return await inflight[p.id]; } finally { delete inflight[p.id]; }
 }
 const CLOUD_MAX = 50 * 1024 * 1024;
+const FILE_LOCAL_KEY = 'knit.fileLocalDefault';
+const fileWhereCards = (get, set) => rcards([[false, '계정에도', '다른 기기에서도 열려요', 'cloud'], [true, '이 기기에만', '서버에 올리지 않아요', 'device']], get, set);
+async function setFileLocal(p, on) {
+  if (!!p.fileLocal === !!on) return;
+  if (on) {
+    const paths = p.file && p.file.cloud && p.file.cloud.paths; p.fileLocal = true;
+    if (p.file) { p.file = Object.assign({}, p.file); delete p.file.cloud; } touch(p);
+    if (paths) await cloudDelete(paths);
+    toast('도안 파일을 이 기기에만 두고, 계정에 있던 사본은 지웠어요');
+  } else {
+    p.fileLocal = false; touch(p);
+    const rec = await idb.get(p.id);
+    if (!rec) { toast('이 기기에 도안 파일이 없어요. 파일이 있는 기기에서 바꿔 주세요'); return; }
+    const r = await cloudSave(p, rec); toast(r === 'ok' ? '도안 파일을 내 계정에도 저장했어요' : '계정에 올리지 못했어요. 잠시 뒤 다시 해 주세요');
+  }
+}
 async function cloudSave(p, rec) {
   if (!sb || !me) return 'unavailable';
   const stamp = String(Date.now()), base = `${me.id}/${p.id}/${stamp}`;
@@ -815,6 +963,7 @@ async function attachFile(p, files, opts = {}) {
   const size = isPages(rec) ? rec.pages.reduce((a, x) => a + x.buf.byteLength, 0) : rec.buf.byteLength;
   const oldPaths = p.file && p.file.cloud && p.file.cloud.paths;
   p.file = { name: rec.name, size, type: rec.type, kind: isPages(rec) ? 'pages' : 'pdf' }; touch(p);
+  if (p.fileLocal) { if (oldPaths) cloudDelete(oldPaths); if (!saved) toast('이 기기에 파일을 저장하지 못했어요'); return true; }
   cloudSave(p, rec).then(r => { if (r === 'ok' && oldPaths) cloudDelete(oldPaths); if (r === 'ok') toast('도안 파일을 내 계정에도 저장했어요 · 다른 기기에서도 열려요'); else if (r === 'toolarge') toast('파일이 50MB를 넘어서 이 기기에만 저장했어요'); else if (r === 'fail') toast('내 계정에 파일을 올리지 못했어요 · 다음에 열 때 다시 시도해요'); });
   if (!saved) toast('이 기기에 파일을 저장하지 못했어요');
   return true;
@@ -1042,6 +1191,8 @@ function seg(opts, get, set) {
 /* 라디오 + 아이콘 + 이름 선택지 (seg와 같은 쓰임: .paint) */
 const CROCHET_ON = false; // 코바늘 기능은 잠시 숨겨요
 const RCI = {
+  cloud: '<svg viewBox="0 0 20 20"><path d="M6 15.5h8.5a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 5.3 8.2 3.7 3.7 0 0 0 6 15.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  device: '<svg viewBox="0 0 20 20"><rect x="5.5" y="2.5" width="9" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
   chart: '<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 7.3h16M2 12.6h16M7.3 2v16M12.6 2v16" stroke="currentColor" stroke-width="1.2"/></svg>',
   text: '<svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   knit: '<svg viewBox="0 0 20 20"><path d="M4 17L15 4M8 17L17 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="4" cy="17" r="1.8" fill="currentColor"/><circle cx="8" cy="17" r="1.8" fill="currentColor"/></svg>',
@@ -1070,6 +1221,67 @@ function swRow(title, sub, get, set) {
 }
 const scard = (title, ...kids) => h('section', { class: 'scard' }, h('div', { class: 'scard-t' }, title), ...kids);
 
+
+/* ---------- 정책 문서 ---------- */
+const POLICY_DATE = '2026년 12월 29일', POLICY_MAIL = 'rowmateknit@gmail.com', SB_REGION = '';
+const PRIVACY = [
+  ['', `뜨개단짝(rowmate, 이하 “서비스”)은 이용자의 개인정보를 소중히 다루며, 「개인정보 보호법」에 따라 아래와 같이 개인정보처리방침을 안내해요.`],
+  ['1. 처리하는 개인정보와 목적', [
+    '회원 가입·로그인: 이메일 주소, 초대 코드 사용 기록 — 본인 확인, 로그인 코드 발송, 계정 관리',
+    '서비스 이용: 프로젝트 이름, 부위 설정, 단 기록, 마커링·메모, 기호 사전, 이용자가 올린 도안 파일(PDF·사진) — 여러 기기에서 같은 기록을 이어 쓰도록 저장·동기화',
+    '도안 파일 저장 위치를 ‘이 기기에만 저장’으로 고르면 도안 파일은 서버에 올라가지 않고 이용자의 기기에만 저장돼요.',
+    '되돌리기: 설정 변경·삭제 직전 등 프로젝트의 이전 상태(도안 파일 제외)를 보관해 이용자가 직접 되돌릴 수 있게 해요.',
+    '자동 생성 정보: 접속 IP, 접속 시간, 브라우저 정보 등 서버 접속 기록 — 보안 및 오류 확인',
+    '서비스는 위 목적 외의 용도로 개인정보를 쓰지 않으며, 광고·마케팅 목적으로 쓰지 않아요.']],
+  ['2. 보유 및 이용 기간', [
+    '회원 탈퇴를 요청할 때까지 보관하고, 탈퇴 요청을 받으면 5일 이내에 계정과 저장된 기록·도안 파일을 지체 없이 파기해요.',
+    '되돌리기용 이전 상태는 30일이 지나면 자동으로 지워요.',
+    '서버 접속 기록은 서비스 제공 업체(아래 4번)가 정한 기간 동안 보관된 뒤 자동으로 지워져요.']],
+  ['3. 제3자 제공', ['서비스는 이용자의 개인정보를 제3자에게 제공하지 않아요. 다만 법령에 따라 요구되는 경우는 예외예요.']],
+  ['4. 처리 위탁 및 국외 이전', [
+    'Supabase Inc.(미국) — 회원 계정, 프로젝트 기록, 도안 파일 저장 및 동기화' + (SB_REGION ? ` · 저장 위치: ${SB_REGION}` : ''),
+    'Google LLC(미국, Gmail) — 로그인 코드 이메일 발송(이메일 주소)',
+    'GitHub Inc.(미국, GitHub Pages) — 서비스 화면 제공(접속 기록)',
+    'jsDelivr·Cloudflare(cdnjs) — 글꼴·프로그램 파일 전송(접속 IP)',
+    '이전 시기와 방법: 서비스를 이용할 때마다 인터넷으로 암호화(HTTPS)하여 전송해요. 보유 기간은 위 2번과 같아요.',
+    '국외 이전을 원하지 않으면 회원 가입을 하지 않거나 탈퇴할 수 있어요. 이 경우 서비스를 이용할 수 없어요.']],
+  ['5. 이용자의 권리와 행사 방법', [
+    '이용자는 언제든 자신의 개인정보를 열람·정정·삭제하거나 처리 정지를 요구할 수 있어요.',
+    '프로젝트·부위·기록·도안 파일은 앱 안에서 직접 수정하고 지울 수 있어요.',
+    `회원 탈퇴나 그 밖의 요청은 가입한 이메일로 ${POLICY_MAIL} 에 보내 주시면 본인 확인 후 처리해 드려요.`]],
+  ['6. 만 14세 미만 아동', ['서비스는 만 14세 이상만 가입할 수 있어요.']],
+  ['7. 기기에 저장되는 정보', [
+    '빠른 실행과 오프라인 이용을 위해 이용자의 브라우저(로컬 저장소·IndexedDB)에 기록과 도안 파일 사본, 화면 설정을 저장해요.',
+    '광고나 추적을 위한 쿠키는 쓰지 않아요. 브라우저 설정에서 사이트 데이터를 지우면 기기의 사본이 지워져요(계정에 저장된 기록은 남아요).']],
+  ['8. 안전성 확보 조치', [
+    '모든 통신은 HTTPS로 암호화해요.',
+    '비밀번호를 저장하지 않고, 1회용 이메일 로그인 코드로 본인을 확인해요.',
+    '데이터베이스 접근 규칙을 두어 본인의 기록과 파일만 읽고 쓸 수 있게 해요.',
+    '운영자는 이용자가 문의하며 요청한 경우가 아니면 이용자의 도안 파일과 기록을 열람하지 않아요.']],
+  ['9. 개인정보 보호책임자', [`책임자: 뜨개단짝 운영자 · 문의: ${POLICY_MAIL}`,
+    '개인정보 침해 신고·상담: 개인정보침해신고센터(국번 없이 118, privacy.kisa.or.kr), 개인정보분쟁조정위원회(1833-6972, kopico.go.kr)']],
+  ['10. 시행일', [`이 방침은 ${POLICY_DATE}부터 적용해요. 내용이 바뀌면 앱 안에서 미리 알려 드려요.`]]
+];
+const OSS = [
+  ['PDF.js', 'Mozilla Foundation', 'Apache License 2.0', 'https://github.com/mozilla/pdf.js', 'PDF 도안 열기'],
+  ['supabase-js', 'Supabase, Inc.', 'MIT License', 'https://github.com/supabase/supabase-js', '로그인·동기화'],
+  ['Pretendard', 'Kil Hyung-jin (orioncactus)', 'SIL Open Font License 1.1', 'https://github.com/orioncactus/pretendard', '글꼴']
+];
+function openDoc(title, kids) {
+  const wrap = h('div', { class: 'docwrap', role: 'dialog', 'aria-modal': 'true', 'aria-label': title });
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); }, onKey = e => { if (e.key === 'Escape') close(); };
+  wrap.append(h('div', { class: 'doccard' }, h('div', { class: 'dochead' }, h('h2', {}, title), h('button', { class: 'icon', 'aria-label': '닫기', onclick: close }, '✕')), h('div', { class: 'docbody' }, ...kids)));
+  wrap.addEventListener('click', e => { if (e.target === wrap) close(); }); document.addEventListener('keydown', onKey); document.body.append(wrap);
+}
+function openPrivacy() {
+  openDoc('개인정보처리방침', PRIVACY.map(([t, b]) => h('section', {}, t ? h('h3', {}, t) : null, Array.isArray(b) ? h('ul', {}, ...b.map(x => h('li', {}, x))) : h('p', {}, b))));
+}
+function openOSS() {
+  openDoc('오픈소스 라이선스', [h('p', {}, '뜨개단짝은 아래 오픈소스를 사용해요. 각 라이선스 전문은 링크에서 볼 수 있어요.'),
+    ...OSS.map(([n, by, lic, url, use]) => h('section', { class: 'oss' }, h('h3', {}, n), h('p', {}, `${use} · © ${by}`), h('p', {}, lic + ' · ', h('a', { href: url, target: '_blank', rel: 'noopener' }, '라이선스 보기')))),
+    h('p', { class: 'muted', style: 'margin-top:16px' }, '뜨개단짝 앱 코드와 로고 © 2026 뜨개단짝(rowmate). All rights reserved.')]);
+}
+const policyLinks = () => h('div', { class: 'polinks' }, h('button', { class: 'link', type: 'button', onclick: openPrivacy }, '개인정보처리방침'), h('span', {}, '·'), h('button', { class: 'link', type: 'button', onclick: openOSS }, '오픈소스 라이선스'));
 /* ---------- 화면: 홈 ---------- */
 let T = null, curUI = null; // 현재 트래커
 function route() {
@@ -1107,7 +1319,7 @@ function buildHome() {
         }),
         h('button', { class: 'pcard addcard', onclick: openNewProject }, h('span', { class: 'picon' }, '＋'), h('span', { class: 'ptext' }, h('span', { class: 'pname' }, '새 프로젝트'), h('span', { class: 'pmeta' }, 'PDF·사진·서술 도안으로 시작')))),
       !list.length ? h('div', { class: 'empty' }, '처음이라면 연습용 샘플로 둘러보세요.', h('div', { class: 'row2', style: 'justify-content:center;margin-top:10px' }, h('button', { class: 'btn', onclick: makeSample }, '연습용 샘플 만들기'))) : null,
-      h('div', { class: 'homefoot' }, h('button', { class: 'linkbtn', onclick: importBackup }, '백업 불러오기'), me ? h('button', { class: 'linkbtn', onclick: logout }, '로그아웃') : null)));
+      h('div', { class: 'homefoot' }, h('button', { class: 'linkbtn', onclick: () => openRestore(null) }, '되돌리기·지운 프로젝트'), h('button', { class: 'linkbtn', onclick: importBackup }, '백업 불러오기'), me ? h('button', { class: 'linkbtn', onclick: logout }, '로그아웃') : null)));
 }
 function brandMark() { const sp = h('span', { class: 'bmark' }); sp.innerHTML = '<svg aria-hidden="true" viewBox="0 0 160 160"><rect x="2" y="2" width="156" height="156" rx="38" fill="#F8F4EE" stroke="#E7DFD6" stroke-width="3"/><g transform="translate(30.6 25) scale(.8)"><rect x="-12" y="40" width="148" height="54" rx="10" fill="#FFE45C"/><g transform="translate(0 0)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(42 0)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(84 0)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(0 44)" fill="none" stroke="#C9AE3C" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(42 44)" fill="none" stroke="#7C66C9" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 44C8 34 1 22 4 13C7 3 18 3 20 15C22 3 33 3 36 13C39 22 32 34 20 44"/></g><g transform="translate(84 44)" fill="none" stroke="#C9AE3C" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(0 88)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(42 88)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g><g transform="translate(84 88)" fill="none" stroke="#D6CCC0" stroke-width="9" stroke-linecap="round"><path d="M7 6Q11 30 20 42"/><path d="M33 6Q29 30 20 42"/></g></g></svg>'; return sp; }
 const PICONS = [
@@ -1173,16 +1385,18 @@ async function pickProjIcon(p) {
 function yarnIcon() { const sp = h('span'); sp.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 9q6 1 11-4M4 13q8 1 13-6M6 17q7-1 11-8M19 18q2 1 3 0" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'; return sp.firstChild; }
 async function openNewProject() {
   const name = h('input', { class: 'inp', placeholder: '예: 모비 스웨터' });
-  let files = null;
+  let files = null, local = (() => { try { return localStorage.getItem(FILE_LOCAL_KEY) === '1'; } catch (e) { return false; } })();
+  const whereCards = fileWhereCards(() => local, v => { local = v; });
   const fl = h('div', { class: 'hint' }, '도안은 나중에 넣어도 돼요.');
   const pick = async (accept, multi) => { const f = await pickFile(accept, multi); if (!f) return; files = Array.isArray(f) ? f : [f]; fl.textContent = files.length > 1 ? `사진 ${files.length}장을 골랐어요 · 고른 순서대로 페이지가 돼요` : '선택한 파일: ' + files[0].name; if (!name.value) name.value = files[0].name.replace(/\.[^.]+$/, ''); };
-  const pdfBtn = h('button', { class: 'btn', type: 'button', style: 'flex:1', onclick: () => pick('application/pdf,.pdf', false) }, 'PDF로 시작하기');
-  const photoBtn = h('button', { class: 'btn', type: 'button', style: 'flex:1', onclick: () => pick('image/*', true) }, '사진으로 시작하기');
-  const ok = await modal('새 프로젝트', [h('div', { class: 'field' }, name), h('div', { class: 'row2', style: 'gap:8px' }, pdfBtn, photoBtn), fl,
+  const pdfBtn = h('button', { class: 'btn', type: 'button', style: 'flex:1', onclick: () => pick('application/pdf,.pdf', false) }, 'PDF로 시작');
+  const photoBtn = h('button', { class: 'btn', type: 'button', style: 'flex:1', onclick: () => pick('image/*', true) }, '사진으로 시작');
+  const ok = await modal('새 프로젝트', [h('div', { class: 'field' }, name), h('div', { class: 'row2', style: 'gap:8px' }, pdfBtn, photoBtn), fl, h('div', { class: 'scard-t', style: 'margin:14px 0 8px' }, '도안 파일 저장 위치'), whereCards,
     h('p', { class: 'hint' }, '사진은 촬영하거나 사진 보관함에서 여러 장을 고를 수 있어요. 도안을 정면에서 평평하게 찍으면 범위가 잘 맞아요.'),
     h('button', { class: 'btn', type: 'button', style: 'width:100%;margin-top:4px', onclick: () => { document.querySelectorAll('.dlg').forEach(d => d.closest('.layer, .dlgwrap, .modal') ? d.closest('.layer, .dlgwrap, .modal').remove() : d.remove()); openTextChart(name.value.trim()); } }, '✍︎ 서술로 차트 만들기')], [{ label: '취소', val: false }, { label: '만들기', cls: 'pri', val: true }]);
   if (!ok) return;
-  const p = { id: uid(), name: name.value.trim() || '새 프로젝트', u: Date.now(), parts: [], file: null };
+  const p = { id: uid(), name: name.value.trim() || '새 프로젝트', u: Date.now(), parts: [], file: null, fileLocal: local };
+  try { localStorage.setItem(FILE_LOCAL_KEY, local ? '1' : '0'); } catch (e) {}
   projects[p.id] = p;
   if (files) await attachFile(p, files);
   touch(p); ui.active = p.id; saveUI(); route();
@@ -1221,15 +1435,17 @@ async function openMenu(pid) {
   s.body.style.padding = '0';
   s.body.append(
     h('div', { class: 'sum', style: 'margin:12px;' }, h('div', {}, '도안 파일: ', p.file ? p.file.name : '없음'), h('div', { class: 'hint' }, p.file && p.file.cloud ? '내 계정에 저장돼 있어서 다른 기기에서도 열려요.' : p.file ? '아직 이 기기에만 있어요. 인터넷에 연결되면 내 계정에 올라가요.' : '')),
+    item('도안 파일 저장 위치: ' + (p.fileLocal ? '이 기기에만' : '내 계정에도'), async () => { let v = !!p.fileLocal; const ok = await modal('도안 파일 저장 위치', [fileWhereCards(() => v, x => { v = x; }), h('p', { class: 'hint' }, '이 기기에만 저장하면 도안 파일(PDF·사진)은 서버에 올라가지 않아요. 단 기록과 설정은 계속 계정에 동기화돼요. 다른 기기에서 열려면 그 기기에서도 같은 파일을 한 번 넣어 주세요.')], [{ label: '취소', val: false }, { label: '저장', cls: 'pri', val: true }]); if (ok) { await setFileLocal(p, v); route(); } }),
     item('도안 파일 바꾸기 (PDF)', async () => { const f = await pickFile('application/pdf,.pdf'); if (f && await attachFile(p, [f])) { toast('도안 파일을 바꿨어요'); route(); } }),
     item('도안 파일 바꾸기 (사진)', async () => { const f = await pickFile('image/*', true); if (f && await attachFile(p, f)) { toast('도안을 사진으로 바꿨어요'); route(); } }),
     ...(p.file && p.file.kind === 'pages' ? [item('사진 페이지 추가', async () => { const f = await pickFile('image/*', true); if (f && await attachFile(p, f, { append: true })) { toast('사진 페이지를 추가했어요'); route(); } })] : []),
     item('시작 준비 (유의사항·코 잡기)', () => openPrep(pid, (p.parts.find(x => x.kind === 'prep') || {}).id || null)),
     item('부위 순서 바꾸기', async () => { if (p.parts.length < 2) { toast('부위가 2개 이상일 때 순서를 바꿀 수 있어요'); return; } openReorder(pid); }),
     item('프로젝트 이름 바꾸기', async () => { const n = await askText('프로젝트 이름', p.name); if (n) { p.name = n; touch(p); route(); } }),
+    item('이전 상태로 되돌리기', () => openRestore(pid)),
     item('백업 내보내기', () => exportBackup()),
     item('백업 불러오기', () => importBackup()),
-    item('프로젝트 삭제', async () => { if (await askConfirm(`“${p.name}” 프로젝트와 모든 기록을 지울까요?`, '지우기', true)) { delete projects[pid]; removeRemote(pid); idb.del(pid); if (p.file && p.file.cloud) cloudDelete(p.file.cloud.paths); delete sources[pid]; ui.active = null; saveUI(); saveLocal(); route(); } }, 'danger'));
+    item('프로젝트 삭제', async () => { if (await askConfirm(`“${p.name}” 프로젝트와 모든 기록을 지울까요?\n지운 뒤 30일 안에는 ‘되돌리기’로 되살릴 수 있어요.`, '지우기', true)) { await snap(p, '프로젝트 삭제 전'); delete projects[pid]; removeRemote(pid); idb.del(pid); if (p.file && p.file.cloud) cloudDelete(p.file.cloud.paths); delete sources[pid]; ui.active = null; saveUI(); saveLocal(); route(); } }, 'danger'));
 }
 async function openReorder(pid) {
   const s = openSheet('부위 순서 바꾸기');
@@ -1267,7 +1483,7 @@ async function importBackup() {
   const f = await pickFile('application/json,.json'); if (!f) return;
   try {
     const data = JSON.parse(await f.text()); let n = 0;
-    (data.projects || []).forEach(q => { if (q && q.id && Array.isArray(q.parts) && (!projects[q.id] || (q.u || 0) > (projects[q.id].u || 0))) { if (q.file) delete q.file.assetId; if (q.file && q.file.cloud && me && !(q.file.cloud.paths || []).every(x => x.startsWith(me.id + '/'))) delete q.file.cloud; projects[q.id] = q; touch(q); n++; } });
+    (data.projects || []).forEach(q => { if (q && q.id && Array.isArray(q.parts) && (!projects[q.id] || (q.u || 0) > (projects[q.id].u || 0))) { if (projects[q.id]) snap(projects[q.id], '백업 불러오기 전'); if (q.file) delete q.file.assetId; if (q.file && q.file.cloud && me && !(q.file.cloud.paths || []).every(x => x.startsWith(me.id + '/'))) delete q.file.cloud; projects[q.id] = q; touch(q); n++; } });
     toast(`${n}개 프로젝트를 불러왔어요`); route();
   } catch (e) { toast('백업 파일을 읽지 못했어요'); }
 }
@@ -1540,7 +1756,7 @@ function buildTracker(p, part, host) {
       const src = await ensureSource(p);
       if (T !== ctx) return;
       if (!src) {
-        chartWrap.replaceChildren(h('div', { class: 'empty' }, p.file ? (p.file.cloud ? `저장된 “${p.file.name}” 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.` : `이 기기에 “${p.file.name}” 파일이 없어요.`) : '도안 파일이 아직 없어요.', h('div', { class: 'row2', style: 'justify-content:center' },
+        chartWrap.replaceChildren(h('div', { class: 'empty' }, p.file ? (p.file.cloud ? `저장된 “${p.file.name}” 파일을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.` : p.fileLocal ? `“${p.file.name}”은 ‘이 기기에만 저장’으로 되어 있어서 이 기기에는 없어요. 같은 파일을 넣어 주세요.` : `이 기기에 “${p.file.name}” 파일이 없어요.`) : '도안 파일이 아직 없어요.', h('div', { class: 'row2', style: 'justify-content:center' },
           h('button', { class: 'btn pri', onclick: async () => { const f = await pickFile('application/pdf,image/*'); if (f && await attachFile(p, [f])) route(); } }, '도안 파일 선택'))));
         return;
       }
@@ -2258,6 +2474,7 @@ function openSetup(pid, partId, opts = {}) {
   async function save() {
     showErr('');
     const P = projects[pid]; if (!P) { close(); return; }
+    if (exist) snap(P, `‘${exist.name}’ 부위 설정 바꾸기 전`);
     d.name = d.name.trim() || `부위 ${P.parts.length + (exist ? 0 : 1)}`;
     if (d.kind === 'chart') {
       if (!sources[pid] && !exist) { setTab(2); return showErr('프로젝트에 도안 파일이 없어요. 프로젝트 메뉴의 ‘도안 파일 바꾸기’로 넣어 주세요.'); }
@@ -2327,8 +2544,8 @@ function openSetup(pid, partId, opts = {}) {
   const pane1 = h('div', {},
     h('div', { class: 'sgrid' }, scard('도안 종류', kindSeg), needleField, scard('뜨는 방식', modeSeg), firstField, h('section', { class: 'scard' }, dirLab, dirSeg), hlField, freeField, repField),
     exist ? h('div', { class: 'field', style: 'margin-top:24px' },
-      exist.kind === 'chart' && getMk(exist).length ? h('button', { class: 'btn', style: 'margin-right:8px', onclick: async () => { if (await askConfirm('이 부위의 마커링 표시를 모두 지울까요?', '지우기', true)) { const t = P0().parts.find(x => x.id === partId); if (t) { t.markers = {}; t.mk = []; touch(P0()); d.mk = []; toast('마커링을 모두 지웠어요'); route(); } } } }, '마커링 모두 지우기') : null,
-      h('button', { class: 'btn danger', onclick: async () => { if (await askConfirm(`“${exist.name}” 부위와 단 기록을 지울까요?`, '지우기', true)) { const P = P0(); P.parts = P.parts.filter(x => x.id !== partId); delete ui.part[pid]; saveUI(); touch(P); close(); route(); } } }, '이 부위 삭제')) : null);
+      exist.kind === 'chart' && getMk(exist).length ? h('button', { class: 'btn', style: 'margin-right:8px', onclick: async () => { if (await askConfirm('이 부위의 마커링 표시를 모두 지울까요?', '지우기', true)) { snap(P0(), '마커링 모두 지우기 전'); const t = P0().parts.find(x => x.id === partId); if (t) { t.markers = {}; t.mk = []; touch(P0()); d.mk = []; toast('마커링을 모두 지웠어요'); route(); } } } }, '마커링 모두 지우기') : null,
+      h('button', { class: 'btn danger', onclick: async () => { if (await askConfirm(`“${exist.name}” 부위와 단 기록을 지울까요?`, '지우기', true)) { const P = P0(); snap(P, `‘${exist.name}’ 부위 삭제 전`); P.parts = P.parts.filter(x => x.id !== partId); delete ui.part[pid]; saveUI(); touch(P); close(); route(); } } }, '이 부위 삭제')) : null);
   const tabBtn3 = h('button', { type: 'button', role: 'tab', onclick: () => setTab(3) }, '서술 함께');
   const pane3 = h('div', { hidden: true });
   const pane2 = h('div', { hidden: true }, chartSec, textSec);
@@ -2802,7 +3019,7 @@ function themeRow() {
 function openAppSettings() {
   const rtSeg = seg([['on', '켜기'], ['off', '끄기']], () => ui.rowText === false ? 'off' : 'on', v => { ui.rowText = v === 'on'; saveUI(); });
   const holdSeg = seg([['on', '켜기'], ['off', '끄기']], () => ui.symHold === false ? 'off' : 'on', v => { ui.symHold = v === 'on'; saveUI(); });
-  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '칸 길게 눌러 기호 사전 보기'), holdSeg), h('p', { class: 'hint' }, '차트 칸을 꾹 누르면 동그라미가 다 채워진 뒤 그 칸의 기호 설명이 나와요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '차트를 글로 풀어 보기'), rtSeg), h('p', { class: 'hint' }, '켜 두면 아래쪽에 “겉 2 · 안 2 …”처럼 이번 단 뜨는 법이 나와요.')], [{ label: '닫기', cls: 'pri', val: null }]);
+  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '칸 길게 눌러 기호 사전 보기'), holdSeg), h('p', { class: 'hint' }, '차트 칸을 꾹 누르면 동그라미가 다 채워진 뒤 그 칸의 기호 설명이 나와요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '차트를 글로 풀어 보기'), rtSeg), h('p', { class: 'hint' }, '켜 두면 아래쪽에 “겉 2 · 안 2 …”처럼 이번 단 뜨는 법이 나와요.'), h('div', { style: 'border-top:1px solid var(--line);margin-top:14px;padding-top:4px' }, policyLinks())], [{ label: '닫기', cls: 'pri', val: null }]);
 }
 function openDrawer(p) {
   const old = $('.drawerwrap'); if (old) { old.remove(); return; }
@@ -2942,6 +3159,7 @@ function tipBanner(key, text) {
 
 
 function openRangeAlign(p, pt) {
+  snap(p, '범위별 단 맞추기 전');
   const ch = pt.chart, R = ranges(ch), k = pt.cur - rStart(ch) + 1;
   const foot = h('div', { class: 'sheetfoot' }), s = openSheet('범위별 지금 단 맞추기', { footer: foot });
   const ins = R.map((x, i) => { const q = togLocal(ch, x, k), cur = x.rowStart + Math.min(q.row, x.rows) - 1; const inp = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', min: x.rowStart, max: x.rowStart + x.rows - 1, value: cur, style: 'max-width:110px' }); s.body.append(h('div', { class: 'field' }, h('label', { class: 'lab' }, `범위 ${i + 1} · ${x.rowStart}~${x.rowStart + x.rows - 1}단` + (q.cycle > 1 ? ` · 지금 ${q.cycle}회차` : '')), h('div', { class: 'row2', style: 'align-items:center;gap:8px' }, inp, h('span', {}, '단을 뜰 차례')))); return inp; });
@@ -2955,7 +3173,7 @@ function openRangeAlign(p, pt) {
       tgt.shift = sh;
     });
     if (!(ch.short === 'repeat' || ch.loop)) ch.short = 'repeat';
-    touch(p); s.close(); route(); toast('범위별 단을 맞췄어요');
+    touch(p); s.close(); route(); toast('범위별 단을 맞췄어요 · 잘못 맞췄으면 프로젝트 메뉴 › 되돌리기');
   } }, '맞추기'));
 }
 /* ---------- 서술 → 차트 만들기 ---------- */
@@ -3223,7 +3441,7 @@ function showLogin(startView) {
       if (r === 'ok') viewCode(); else err.textContent = msg(r);
     } }, h('div', { class: 'field' }, h('label', {}, '이메일'), ein), go);
     card.replaceChildren((() => { const m = brandMark(); m.classList.add('big'); return m; })(), h('h1', {}, '뜨개단짝', h('small', { style: 'margin-left:8px;font-size:15px;font-weight:600;color:var(--muted)' }, 'rowmate')), h('p', { class: 'lead', style: 'margin-top:-6px' }, '한 단 한 단 같이 세요'), h('p', { class: 'lead' }, '가입한 이메일로 6자리 로그인 코드를 보내 드려요.'), form, err,
-      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewJoin(); } }, '처음이에요 · 초대 코드로 가입하기'));
+      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewJoin(); } }, '처음이에요 · 초대 코드로 가입하기'), policyLinks());
     setTimeout(() => ein.focus(), 50);
   }
   function viewJoin() {
@@ -3248,9 +3466,9 @@ function showLogin(startView) {
       }
       busy(go, false, '가입하고 코드 받기');
       err.textContent = ({ bad: '초대 코드가 맞지 않아요.', locked: '틀린 시도가 많아서 잠시 막혔어요. 1시간 뒤에 다시 시도해 주세요.', bad_request: '이메일 주소를 확인해 주세요.', network: '서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.', auth: '가입 서버 설정을 확인해야 해요. (관리자: 함수의 JWT 확인 끄기)' })[res] || '가입 처리 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.';
-    } }, h('div', { class: 'field' }, h('label', {}, '초대 코드'), cin), h('div', { class: 'field' }, h('label', {}, '이메일'), ein), go);
+    } }, h('div', { class: 'field' }, h('label', {}, '초대 코드'), cin), h('div', { class: 'field' }, h('label', {}, '이메일'), ein), h('p', { class: 'hint', style: 'margin:-4px 0 12px' }, '가입하면 ', h('button', { class: 'link inl', type: 'button', onclick: openPrivacy }, '개인정보처리방침'), '에 따라 이메일과 뜨개 기록을 저장해요. 만 14세 이상만 가입할 수 있어요.'), go);
     card.replaceChildren(h('h1', {}, '초대 코드로 가입'), h('p', { class: 'lead' }, '받은 초대 코드와 사용할 이메일을 넣어 주세요. 가입되면 그 이메일로 로그인 코드가 가요.'), form, err,
-      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewLogin(); } }, '이미 가입했어요 · 로그인하기'));
+      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewLogin(); } }, '이미 가입했어요 · 로그인하기'), policyLinks());
     setTimeout(() => cin.focus(), 50);
   }
   function viewCode() {
@@ -3285,7 +3503,7 @@ function showLogin(startView) {
       h('div', { class: 'tourbtns', style: 'margin-top:18px' },
         h('button', { class: 'btn', type: 'button', onclick: () => openTour({ guest: true, done: viewLogin }) }, '둘러보기'),
         h('button', { class: 'btn pri', type: 'button', onclick: viewLogin }, '이메일로 시작하기')),
-      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewJoin(); } }, '처음이에요 · 초대 코드로 가입하기'));
+      h('button', { class: 'link', type: 'button', onclick: () => { err.textContent = ''; viewJoin(); } }, '처음이에요 · 초대 코드로 가입하기'), policyLinks());
   }
   let returning = false; try { returning = Object.keys(localStorage).some(k => k.startsWith('knit.counter.v1:')); } catch (e) {}
   (startView === 'join' ? viewJoin : startView === 'login' || returning ? viewLogin : viewWelcome)();
