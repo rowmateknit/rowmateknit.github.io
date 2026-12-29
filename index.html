@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개단짝">
-<meta name="app-version" content="2026.12.29.9">
+<meta name="app-version" content="2026.12.29.10">
 <title>뜨개단짝 · rowmate</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23FFE45C%22/%3E%3Cg%20transform%3D%22translate%285.6%204.4%29%20scale%28.92%29%22%20fill%3D%22none%22%20stroke%3D%22%237C66C9%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2041C9%2032%203%2022%205.5%2014C8%206%2017.5%206%2020%2015C22.5%206%2032%206%2034.5%2014C37%2022%2031%2032%2020%2041%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -354,7 +354,8 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 .docbody h3{font-size:15px;margin:18px 0 6px}.docbody ul{margin:0;padding-left:18px}.docbody li{margin:3px 0}.docbody p{margin:6px 0}.docbody a{color:var(--accent)}
 .authcard .link.inl,.link.inl{display:inline;width:auto;margin:0;padding:0;min-height:0;font-size:inherit;vertical-align:baseline}
 .authcard .polinks .link{display:inline;width:auto;margin:0;padding:4px 2px;font-size:12.5px;color:var(--muted)}
-.polinks{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}.polinks .link{font-size:12.5px;color:var(--muted)}
+.polinks{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}.polinks .link{font-size:12.5px;color:var(--muted);border:0;background:none;padding:4px 2px;text-decoration:underline;text-underline-offset:3px;font-family:inherit}
+.field>label.swr{display:flex;font-weight:inherit;margin-bottom:0}
 .authcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px}
 .authcard h1{margin:0 0 4px;font:400 26px var(--display)}
 .authcard .lead{margin:0 0 20px;color:var(--muted);font-size:14px}
@@ -2639,7 +2640,7 @@ function openSetup(pid, partId, opts = {}) {
     const fI = num(x.from), tI = num(x.to), nI = num(x.times), cI = num(x.cm, '예: 30'), gI = num(x.gauge, '예: 28');
     const nF = h('div', { class: 'field' }, h('label', { class: 'lab' }, '횟수'), nI), lF = h('div', {}, h('div', { class: 'two field' }, h('div', {}, h('label', { class: 'lab' }, '목표 길이(cm)'), cI), h('div', {}, h('label', { class: 'lab' }, '10cm당 단 수'), gI)), h('p', { class: 'hint' }, '길이와 게이지를 넣으면 필요한 단 수를 어림해 드려요. 비워 둬도 돼요.'));
     const upd = () => { nF.hidden = x.mode === 'until'; lF.hidden = x.mode !== 'until'; };
-    const mSeg = seg([['extra', '처음 뜬 뒤 N회 더'], ['total', '총 N회'], ['until', '길이까지']], () => x.mode, v => { x.mode = v; upd(); }); upd();
+    const mSeg = rcards([['extra', 'N회 더', '처음 뜬 뒤 추가로'], ['total', '총 N회', '처음 뜬 것 포함'], ['until', '길이까지', '목표 cm까지']], () => x.mode, v => { x.mode = v; upd(); }); upd();
     const ok = await modal(b ? '반복 구간 고치기' : '반복 구간 추가', [h('div', { class: 'two field' }, h('div', {}, h('label', { class: 'lab' }, '시작 단'), fI), h('div', {}, h('label', { class: 'lab' }, '끝 단'), tI)),
       h('div', { class: 'field' }, h('label', { class: 'lab' }, '반복 방식'), mSeg), nF, lF], [{ label: '취소', val: false }, { label: '저장', cls: 'pri', val: true }]);
     if (!ok) return;
@@ -3125,9 +3126,9 @@ function themeRow() {
   paint(); return row;
 }
 function openAppSettings() {
-  const rtSeg = seg([['on', '켜기'], ['off', '끄기']], () => ui.rowText === false ? 'off' : 'on', v => { ui.rowText = v === 'on'; saveUI(); });
-  const holdSeg = seg([['on', '켜기'], ['off', '끄기']], () => ui.symHold === false ? 'off' : 'on', v => { ui.symHold = v === 'on'; saveUI(); });
-  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '칸 길게 눌러 기호 사전 보기'), holdSeg), h('p', { class: 'hint' }, '차트 칸을 꾹 누르면 동그라미가 다 채워진 뒤 그 칸의 기호 설명이 나와요.'), h('div', { class: 'field' }, h('label', { class: 'lab' }, '차트를 글로 풀어 보기'), rtSeg), h('p', { class: 'hint' }, '켜 두면 아래쪽에 “겉 2 · 안 2 …”처럼 이번 단 뜨는 법이 나와요.'), h('div', { style: 'border-top:1px solid var(--line);margin-top:14px;padding-top:4px' }, policyLinks(), me ? h('div', { style: 'text-align:center;margin-top:6px' }, h('button', { class: 'linkbtn delacc', type: 'button', onclick: () => { document.querySelector('.layer.center')?.remove(); openDeleteAccount(); } }, '계정 삭제')) : null)], [{ label: '닫기', cls: 'pri', val: null }]);
+  const rtSeg = swRow('차트를 글로 풀어 보기', '“겉 2 · 안 2”처럼 이번 단을 글로 보여 줘요', () => ui.rowText !== false, v => { ui.rowText = !!v; saveUI(); });
+  const holdSeg = swRow('칸 길게 눌러 기호 사전 보기', '칸을 꾹 누르면 그 칸의 기호 설명이 나와요', () => ui.symHold !== false, v => { ui.symHold = !!v; saveUI(); });
+  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), h('div', { class: 'field' }, holdSeg, rtSeg), h('div', { style: 'border-top:1px solid var(--line);margin-top:14px;padding-top:4px' }, policyLinks(), me ? h('div', { style: 'text-align:center;margin-top:6px' }, h('button', { class: 'linkbtn delacc', type: 'button', onclick: () => { document.querySelector('.layer.center')?.remove(); openDeleteAccount(); } }, '계정 삭제')) : null)], [{ label: '닫기', cls: 'pri', val: null }]);
 }
 function openDrawer(p) {
   const old = $('.drawerwrap'); if (old) { old.remove(); return; }
@@ -3481,7 +3482,7 @@ async function openTextChart(defName) {
   const ta = h('textarea', { class: 'inp', rows: 7, placeholder: '예)\n1단(겉면): 겉 15\n2단(안면): 안 15\n3단(겉면): 겉 7, 안 1, 겉 7\n4단(안면): 안 6, 겉 3, 안 6\n…' });
   const totIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', placeholder: '예: 15', style: 'max-width:120px' });
   let mode = 'flat', rep = 'none';
-  const modeSeg = seg([[ 'flat', '단면'], ['round', '원통']], () => mode, v => { mode = v; upd(); });
+  const modeSeg = rcards([['flat', '단면', '왕복으로 떠요', 'flat'], ['round', '원통', '한 방향으로', 'round']], () => mode, v => { mode = v; upd(); });
   const fromIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', style: 'width:70px' }), toIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', style: 'width:70px' });
   const nIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', value: 2, style: 'width:70px' }), cmIn = h('input', { class: 'inp', type: 'number', inputmode: 'decimal', placeholder: 'cm', style: 'width:80px' }), gIn = h('input', { class: 'inp', type: 'number', inputmode: 'decimal', placeholder: '선택', style: 'width:80px' });
   const repSeg = seg([['none', '반복 없음'], ['total', '횟수'], ['until', '길이까지'], ['loop', '무한']], () => rep, v => { rep = v; paintRep(); });
@@ -3491,7 +3492,7 @@ async function openTextChart(defName) {
   const L = t => h('label', { class: 'lab' }, t);
   s.body.append(h('p', { class: 'hint' }, '단마다 한 줄씩 붙여 넣으면 차트를 그려 주고, 형광펜·단 풀이·콧수까지 바로 쓸 수 있는 부위로 만들어 줘요.'),
     h('div', { class: 'field' }, L('이름'), nm), h('div', { class: 'field' }, h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, L('서술 도안'), h('button', { class: 'exbtn', type: 'button', onclick: () => { ta.value = HEART_TEXT; autoFilled = false; if (!nm.value) nm.value = '하트'; totIn.value = ''; upd(); } }, '♡ 예시 넣기')), ta, h('p', { class: 'hint' }, '늘림단·줄임단도 읽고 단마다 콧수를 자동으로 계산해요.')),
-    h('div', { class: 'qgrid' }, h('div', { class: 'q' }, L('시작 콧수'), totIn), h('div', { class: 'q' }, L('뜨는 방식'), modeSeg)),
+    h('div', { class: 'field' }, L('시작 콧수'), totIn), h('div', { class: 'field' }, L('뜨는 방식'), modeSeg),
     h('div', { class: 'field' }, L('반복'), repSeg, repBox), issuesEl, prev);
   let built = null, t = null, autoFilled = false, lastAutoTot = null;
   const upd = () => { clearTimeout(t); t = setTimeout(run, 350); };
