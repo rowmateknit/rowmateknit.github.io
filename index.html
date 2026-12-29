@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개단짝">
-<meta name="app-version" content="2026.12.29.10">
+<meta name="app-version" content="2026.12.29.11">
 <title>뜨개단짝 · rowmate</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23FFE45C%22/%3E%3Cg%20transform%3D%22translate%285.6%204.4%29%20scale%28.92%29%22%20fill%3D%22none%22%20stroke%3D%22%237C66C9%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2041C9%2032%203%2022%205.5%2014C8%206%2017.5%206%2020%2015C22.5%206%2032%206%2034.5%2014C37%2022%2031%2032%2020%2041%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script>try{var _p=localStorage.getItem('knit.palette');if(_p&&_p!=='default')document.documentElement.dataset.palette=_p;}catch(e){}</script>
+<script>try{var _p=localStorage.getItem('knit.palette');if(_p&&_p!=='default')document.documentElement.dataset.palette=_p;var _m=localStorage.getItem('knit.mode');if(_m==='light'||_m==='dark')document.documentElement.dataset.theme=_m;}catch(e){}</script>
 <style>
 :root{
   --paper:#F8F4EE;--card:#FFFFFF;--ink:#352B2A;--muted:#857A74;--line:#E7DFD6;
@@ -28,13 +28,13 @@
 :root[data-palette="lavender"]{--paper:#F6F3FC;--card:#FFFFFF;--ink:#2E2840;--muted:#7D7596;--line:#E3DDF1;--hl:#FFE45C;--hlsoft:#FFF6C2;--accent:#6E57C2;--accent-soft:#E9E3FA;--done:#E9E3FA;--tint:rgba(110,87,194,.16)}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --paper:#11161B;--card:#1A2129;--ink:#E7ECF1;--muted:#92A0AD;--line:#2A343E;
-    --hlsoft:#4A4310;--accent:#9DBBF0;--accent-soft:#25324A;--done:#1E2D25;--danger:#F08A7C;color-scheme:dark;
+    --paper:#1A1714;--card:#24201C;--ink:#EDE6DE;--muted:#A3978B;--line:#3A332D;
+    --hlsoft:#4A4310;--accent:#B3A4EE;--accent-soft:#2E2A45;--done:#2A2640;--tint:rgba(179,164,238,.18);--danger:#F08A7C;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#11161B;--card:#1A2129;--ink:#E7ECF1;--muted:#92A0AD;--line:#2A343E;
-  --hlsoft:#4A4310;--accent:#9DBBF0;--accent-soft:#25324A;--done:#1E2D25;--danger:#F08A7C;color-scheme:dark;
+  --paper:#1A1714;--card:#24201C;--ink:#EDE6DE;--muted:#A3978B;--line:#3A332D;
+  --hlsoft:#4A4310;--accent:#B3A4EE;--accent-soft:#2E2A45;--done:#2A2640;--tint:rgba(179,164,238,.18);--danger:#F08A7C;color-scheme:dark;
 }
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -197,8 +197,8 @@ textarea.inp{min-height:180px;resize:vertical;line-height:1.55}
 .arrow{min-height:56px;border-radius:14px;border:1.5px solid var(--ink);background:var(--card);font-size:26px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .arrow.txt{font-size:15px;font-weight:700;line-height:1.2}
 .arrow small{display:block;font-size:11px;font-weight:500;opacity:.75;margin-top:2px}
-.arrow.prev{flex:0 0 76px}
-.arrow.next{flex:0 0 116px;border:0;background:var(--hl);color:#1B2631;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.arrow.prev{flex:0 0 96px}
+.arrow.next{flex:0 0 96px;border:0;background:var(--hl);color:#1B2631;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 
 .arrow.next:active{transform:translateY(2px);box-shadow:none}
 .arrow:disabled{opacity:.4}
@@ -446,6 +446,15 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 @keyframes rspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.syncbtn.spin .ri{animation:none}}
 .ci3 div{white-space:nowrap;width:max-content;min-width:100%;text-align:center}
+.rowstrip{background:var(--card);border-top:1px solid var(--line);padding:7px 14px 5px;display:flex;justify-content:center}
+.rowstrip[hidden]{display:none}
+:root[data-theme="dark"] .hlmark{background:var(--hl);color:#1B1713;border-radius:4px;padding:0 3px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hlmark{background:var(--hl);color:#1B1713;border-radius:4px;padding:0 3px}}
+:root[data-theme="dark"] .tcgen canvas{filter:invert(.9) hue-rotate(180deg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tcgen canvas{filter:invert(.9) hue-rotate(180deg)}}
+.rowstrip .ci3{margin:0;font-size:15px;font-weight:600;text-align:center}
+.rowstrip:not([hidden]) ~ .zoomfloat{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
+@media (max-width:640px){.ci1 .dirchip:not(.repchip){display:none}.c2more{display:none}.ci1 b{font-size:28px}.ci1{font-size:20px}}
 .chartnotes{flex:none;max-height:34vh;overflow-y:auto;padding:4px 12px 12px;border-top:1px solid var(--line);background:var(--paper);position:relative}
 .chartnotes .nhead{position:sticky;top:0;z-index:1;padding:6px 2px;font-size:12px;font-weight:700;color:var(--muted);background:var(--paper)}
 .chartnotes .tcard{margin-bottom:8px}
@@ -1676,7 +1685,8 @@ function buildTracker(p, part, host) {
   const barI = curUI.prog;
 
   const c1 = h('div', { class: 'ci1' }), c2 = h('div', { class: 'ci2' }), c3 = h('div', { class: 'ci3', hidden: true });
-  const curBox = h('div', { class: 'curinfo', 'aria-live': 'polite' }, c1, c2, c3);
+  const curBox = h('div', { class: 'curinfo', 'aria-live': 'polite' }, c1, c2);
+  const rowStrip = h('div', { class: 'rowstrip', hidden: true }, c3);
   const prevBtn = h('button', { class: 'arrow prev', 'aria-label': '이전 단 되돌리기', onclick: undo }, '◀');
   const nextBtn = h('button', { class: 'arrow next', 'aria-label': '다음 단', onclick: next }, '▶');
   const bottom = h('div', { class: 'bottom' }, prevBtn, curBox, nextBtn);
@@ -1835,7 +1845,7 @@ function buildTracker(p, part, host) {
       out.push({ c, rect, y0, y1 });
     }
     if (T !== ctx) return;
-    boxes = []; const panes = [];
+    chartWrap.classList.toggle('tcgen', !!(pt.text && pt.text.raw)); boxes = []; const panes = [];
     out.forEach(({ c, rect, y0, y1 }, j) => {
       c.style.width = '100%'; c.style.height = 'auto'; c.style.display = 'block';
       const pane = h('div', { class: 'splitpane' }, c); panes.push(pane);
@@ -1875,7 +1885,7 @@ function buildTracker(p, part, host) {
     }
     if (T !== ctx) return;
     if (cbox && !inner.contains(cbox)) inner.replaceChildren(cbox);
-    inner.querySelector('canvas')?.remove();
+    chartWrap.classList.toggle('tcgen', !!(pt.text && pt.text.raw)); inner.querySelector('canvas')?.remove();
     if (fg) {
       inner.querySelectorAll('.cbox.xbox').forEach(n => n.remove());
       boxes = R.slice(1).map((r, j) => {
@@ -2137,13 +2147,13 @@ function buildTracker(p, part, host) {
         if (!await askConfirm(`${rb.from}~${rb.to}단 반복을 여기서 끝낼까요? 다음 단부터 이어서 떠요.`, '반복 끝내기')) return;
         const q = PT(); q.rcEnd = Object.assign({}, q.rcEnd, { [rb.id]: true }); if (q.kind === 'chart') q.cur = rb.to + 1; touch(P()); refresh(true); } }, '반복 끝내기') : null].filter(Boolean));
     }
-    c3.hidden = !infos.length || ui.rowText === false; c3.replaceChildren(...infos.map(t => h('div', {}, t.tag || '', infos.length > 1 ? `${t.st}코 · ` : '', t.delta ? `(${t.delta > 0 ? '늘림 +' : '줄임 '}${t.delta}) ` : '', t.text)));
+    c3.hidden = !infos.length || ui.rowText === false; rowStrip.hidden = c3.hidden; c3.replaceChildren(...infos.map(t => h('div', {}, t.tag || '', infos.length > 1 ? `${t.st}코 · ` : '', t.delta ? `(${t.delta > 0 ? '늘림 +' : '줄임 '}${t.delta}) ` : '', t.text)));
     renderNotes(rd, fin, scroll);
     c3.onclick = () => modal(`${rd}단 뜨는 법`, [...notes.map(L => h('p', { style: 'white-space:pre-wrap' }, h('b', {}, `서술 (${L.a === L.b ? L.a + '단' : L.a + '~' + L.b + '단'}) `), L.t)), ...infos.map(t => h('p', {}, (t.tag ? h('b', {}, t.tag) : ''), `총 ${t.st}코 · `, t.text, t.delta ? ` (콧수 ${t.delta > 0 ? '+' : ''}${t.delta})` : ''))], [{ label: '닫기', cls: 'pri', val: null }]);
     const le = lastLog(pt);
     ctx.lastT = le ? le.t : null; ctx.relEl = null; c2.replaceChildren();
-    if (le) { ctx.relEl = h('b', {}, rel(le.t)); c2.append(`${cnt} · 마지막 ${pt.kind === 'chart' ? loopPos(pt.chart, le.r).row : le.r}단 `, ctx.relEl, ` · ${md(le.t)} ${fmtTime(le.t)}`); }
-    else c2.append(`${cnt} · 아직 체크 없음`);
+    if (le) { ctx.relEl = h('b', {}, rel(le.t)); c2.append(cnt, h('span', { class: 'c2more' }, ` · 마지막 ${pt.kind === 'chart' ? loopPos(pt.chart, le.r).row : le.r}단 `, ctx.relEl, ` · ${md(le.t)} ${fmtTime(le.t)}`)); }
+    else c2.append(cnt, h('span', { class: 'c2more' }, ' · 아직 체크 없음'));
     nextBtn.disabled = fin;
     prevBtn.disabled = !pt.log.length && !(pt.kind === 'chart' && pt.cur > rs0);
     if (pt.kind === 'chart' && fin) { const ub = repBlocks(pt).find(b => b.mode === 'until' && b.to === rs0 + tot - 1 && !repEnded(pt, b)); if (ub) nextBtn.disabled = false; }
@@ -2196,7 +2206,7 @@ function buildTracker(p, part, host) {
       let looped = false; if (b && cur + 1 < repP(b) && textRows(pt).filter(x => x >= b.from && x <= b.to).every(x => doneMap(pt).has(x))) { pt.rc = Object.assign({}, pt.rc, { [b.id]: cur + 1 }); looped = true; }
       touch(P()); refresh(false); toast(`${r}단 체크` + (looped ? ` · ${repLabel(pt, b)} 시작` : ` · ${fmtTime(e.t, true)}`)); }
   }
-  host.append(...[tipBanner('knit.tip.tracker', '▶는 다음 단, ◀는 되돌리기예요. 차트 칸을 누르면 기호 설명이 떠요. 확대는 왼쪽 아래 －/＋, 마커링·그림 그리기·설정은 오른쪽 위 ☰ 메뉴에 있어요.'), mbar, dbar, tmain, bottom, zoomFloat].filter(Boolean));
+  host.append(...[tipBanner('knit.tip.tracker', '▶는 다음 단, ◀는 되돌리기예요. 차트 칸을 누르면 기호 설명이 떠요. 확대는 왼쪽 아래 －/＋, 마커링·그림 그리기·설정은 오른쪽 위 ☰ 메뉴에 있어요.'), mbar, dbar, tmain, rowStrip, bottom, zoomFloat].filter(Boolean));
   refresh(false);
   if (!isChart) setTimeout(() => cardsBox.querySelector('.tcard.cur')?.scrollIntoView({ block: 'center' }), 50);
   ctx.refresh = refresh;
@@ -3125,10 +3135,15 @@ function themeRow() {
   } }, h('i', { style: `background:linear-gradient(135deg,${bg} 0 50%,${ac} 50% 100%)` }), l)));
   paint(); return row;
 }
+function modeRow() {
+  const get = () => { try { return localStorage.getItem('knit.mode') || 'system'; } catch (e) { return 'system'; } };
+  const sg = seg([['system', '시스템'], ['light', '라이트'], ['dark', '다크']], get, v => { try { localStorage.setItem('knit.mode', v); } catch (e) {} if (v === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v; });
+  return h('div', { class: 'field' }, h('label', { class: 'lab' }, '화면 모드'), sg, h('p', { class: 'hint' }, '시스템은 기기 설정을 따라가요. 서술로 만든 차트는 다크 모드에서 어둡게 보여요.'));
+}
 function openAppSettings() {
   const rtSeg = swRow('차트를 글로 풀어 보기', '“겉 2 · 안 2”처럼 이번 단을 글로 보여 줘요', () => ui.rowText !== false, v => { ui.rowText = !!v; saveUI(); });
   const holdSeg = swRow('칸 길게 눌러 기호 사전 보기', '칸을 꾹 누르면 그 칸의 기호 설명이 나와요', () => ui.symHold !== false, v => { ui.symHold = !!v; saveUI(); });
-  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), h('div', { class: 'field' }, holdSeg, rtSeg), h('div', { style: 'border-top:1px solid var(--line);margin-top:14px;padding-top:4px' }, policyLinks(), me ? h('div', { style: 'text-align:center;margin-top:6px' }, h('button', { class: 'linkbtn delacc', type: 'button', onclick: () => { document.querySelector('.layer.center')?.remove(); openDeleteAccount(); } }, '계정 삭제')) : null)], [{ label: '닫기', cls: 'pri', val: null }]);
+  modal('설정', [h('div', { class: 'field' }, themeRow()), h('p', { class: 'hint' }, '테마는 이 기기에 저장돼요. 지금 단을 칠하는 노란 형광펜은 모든 테마에서 그대로예요.'), modeRow(), h('div', { class: 'field' }, holdSeg, rtSeg), h('div', { style: 'border-top:1px solid var(--line);margin-top:14px;padding-top:4px' }, policyLinks(), me ? h('div', { style: 'text-align:center;margin-top:6px' }, h('button', { class: 'linkbtn delacc', type: 'button', onclick: () => { document.querySelector('.layer.center')?.remove(); openDeleteAccount(); } }, '계정 삭제')) : null)], [{ label: '닫기', cls: 'pri', val: null }]);
 }
 function openDrawer(p) {
   const old = $('.drawerwrap'); if (old) { old.remove(); return; }
