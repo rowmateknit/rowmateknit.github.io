@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개단짝">
-<meta name="app-version" content="2026.12.29.11">
+<meta name="app-version" content="2026.12.30.1">
 <title>뜨개단짝 · rowmate</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23FFE45C%22/%3E%3Cg%20transform%3D%22translate%285.6%204.4%29%20scale%28.92%29%22%20fill%3D%22none%22%20stroke%3D%22%237C66C9%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2041C9%2032%203%2022%205.5%2014C8%206%2017.5%206%2020%2015C22.5%206%2032%206%2034.5%2014C37%2022%2031%2032%2020%2041%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -337,6 +337,7 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 .statnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.statnums div{display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;background:var(--paper)}
 .statnums strong{font-size:19px;font-weight:800;line-height:1.2}.statnums small{font-size:12px;color:var(--muted)}.statnums.big strong{font-size:22px}
 .heat{display:grid;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;direction:rtl;overflow:hidden;justify-content:start}.heat i{border-radius:3px;background:#EDE7DF}.heat i.l1{background:#DCD3F4}.heat i.l2{background:#B6A6E8}.heat i.l3{background:#9A86DB}.heat i.l4{background:#7C66C9}.heat i.fut{visibility:hidden}
+.heatm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:4px}.heatm .wkd{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px;position:static}.heatm i{aspect-ratio:5/4;border-radius:7px;background:#EDE7DF;position:relative}.heatm i em{position:absolute;left:5px;top:3px;font-style:normal;font-size:10px;color:rgba(0,0,0,.32)}.heatm i.l1{background:#DCD3F4}.heatm i.l2{background:#B6A6E8}.heatm i.l3{background:#9A86DB}.heatm i.l4{background:#7C66C9}.heatm i.l3 em,.heatm i.l4 em{color:rgba(255,255,255,.75)}.heatm i.today{box-shadow:inset 0 0 0 2px var(--ink)}.heatm i.fut{opacity:.35}
 .statproj{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
 .statproj .picon{width:44px;height:44px}.spbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}.spbody small{font-size:12.5px;color:var(--muted)}
 .bar{height:8px;border-radius:4px;background:#EDE7DF;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:4px}
@@ -450,8 +451,9 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 .rowstrip[hidden]{display:none}
 :root[data-theme="dark"] .hlmark{background:var(--hl);color:#1B1713;border-radius:4px;padding:0 3px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hlmark{background:var(--hl);color:#1B1713;border-radius:4px;padding:0 3px}}
+:root[data-theme="dark"] .heat i.l0,.heatm i.l0{background:var(--line)}
 :root[data-theme="dark"] .tcgen canvas{filter:invert(.9) hue-rotate(180deg)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tcgen canvas{filter:invert(.9) hue-rotate(180deg)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .heat i.l0,.heatm i.l0{background:var(--line)}:root:not([data-theme="light"]) .tcgen canvas{filter:invert(.9) hue-rotate(180deg)}}
 .rowstrip .ci3{margin:0;font-size:15px;font-weight:600;text-align:center}
 .rowstrip:not([hidden]) ~ .zoomfloat{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}
 @media (max-width:640px){.ci1 .dirchip:not(.repchip){display:none}.c2more{display:none}.ci1 b{font-size:28px}.ci1{font-size:20px}}
@@ -1359,6 +1361,16 @@ function heatmap(days, weeks) {
   }
   return grid;
 }
+function heatMonth(days, weeks = 4) {
+  const end = startOfDay(Date.now()), monIdx = (new Date(end).getDay() + 6) % 7, start = end - ((weeks - 1) * 7 + monIdx) * 864e5;
+  const max = Math.max(1, ...days.values());
+  const grid = h('div', { class: 'heatm' }, ...['월', '화', '수', '목', '금', '토', '일'].map(d => h('div', { class: 'wkd' }, d)));
+  for (let k = 0; k < weeks * 7; k++) {
+    const t = startOfDay(start + k * 864e5 + 3600e3), n = days.get(t) || 0, lv = n ? Math.min(4, Math.ceil(n / max * 4)) : 0, dt = new Date(t);
+    grid.append(h('i', { class: 'l' + lv + (t > end ? ' fut' : '') + (t === end ? ' today' : ''), title: n ? `${dt.getMonth() + 1}/${dt.getDate()} · ${n}단` : `${dt.getMonth() + 1}/${dt.getDate()}` }, h('em', {}, String(dt.getDate()))));
+  }
+  return grid;
+}
 function homeStats() {
   const ev = allChecks(); if (!ev.length) return null;
   const days = dayCounts(ev), today = days.get(startOfDay(Date.now())) || 0;
@@ -1366,7 +1378,7 @@ function homeStats() {
   return h('button', { class: 'statcard', type: 'button', onclick: openStats },
     h('div', { class: 'stattop' }, h('b', {}, '내 뜨개 기록'), h('span', {}, '자세히 ›')),
     h('div', { class: 'statnums' }, h('div', {}, h('strong', {}, streak(days) + '일'), h('small', {}, '연속으로 뜬 날')), h('div', {}, h('strong', {}, today + '단'), h('small', {}, '오늘')), h('div', {}, h('strong', {}, wk + '단'), h('small', {}, '이번 주'))),
-    heatmap(days, 30));
+    heatMonth(days, 4));
 }
 function openStats() {
   const ev = allChecks(), days = dayCounts(ev), kt = knitTime(ev), s = openSheet('내 뜨개 기록', { tall: true });
