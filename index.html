@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개단짝">
-<meta name="app-version" content="2026.12.29.7">
+<meta name="app-version" content="2026.12.29.9">
 <title>뜨개단짝 · rowmate</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20width%3D%2248%22%20height%3D%2248%22%20rx%3D%2211%22%20fill%3D%22%23FFE45C%22/%3E%3Cg%20transform%3D%22translate%285.6%204.4%29%20scale%28.92%29%22%20fill%3D%22none%22%20stroke%3D%22%237C66C9%22%20stroke-width%3D%226.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%2041C9%2032%203%2022%205.5%2014C8%206%2017.5%206%2020%2015C22.5%206%2032%206%2034.5%2014C37%2022%2031%2032%2020%2041%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -264,19 +264,21 @@ input.knob:checked{background:var(--accent)}input.knob:checked::after{left:21px}
 .sheetbody{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 24px}
 .sheetfoot{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}
 .sheetfoot .btn{flex:1}
+.sheetfoot .btn:not(.pri):not(.danger),.dact .btn:not(.pri):not(.danger){border-color:var(--line);color:var(--muted);background:var(--card)}
 .menuitem{display:block;width:100%;text-align:left;min-height:50px;padding:0 16px;border:0;border-bottom:1px solid var(--line);background:var(--card);font-size:16px}
 .menuitem.danger{color:var(--danger)}
 
 /* forms */
 .field{margin-bottom:16px}
 .field>label,.lab{display:block;font-weight:500;margin-bottom:6px}
-.seg{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}
-.segb{flex:1;min-height:44px;border:0;background:var(--card);font-weight:500;border-right:1.5px solid var(--ink)}
-.seg.segwrap{flex-wrap:wrap;border:0;gap:6px;overflow:visible;border-radius:0}
-.seg.segwrap .segb{flex:1 0 22%;min-height:40px;border:1.5px solid var(--line);border-radius:10px;white-space:nowrap}
+.seg{display:flex;gap:3px;padding:3px;border-radius:13px;background:color-mix(in srgb,var(--line) 70%,var(--paper))}
+.segb{flex:1;min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:500;transition:background .15s,color .15s}
+.seg.segwrap{flex-wrap:wrap;border:0;gap:6px;overflow:visible;border-radius:0;padding:0;background:none}
+.seg.segwrap .segb{flex:1 0 22%;min-height:40px;border:1.5px solid var(--line);border-radius:10px;white-space:nowrap;background:var(--card)}
 .seg.segwrap .segb.on{border-color:var(--accent)}
-.segb:last-child{border-right:0}
-.segb.on{background:var(--accent);color:#fff}
+.segb.on{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg.segwrap .segb.on{background:var(--accent-soft)}
+.exbtn{border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;min-height:32px;padding:0 12px;font-size:13px;font-weight:600;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-bottom:16px}
 .q .lab{font-size:14px;margin-bottom:2px}
@@ -3476,8 +3478,8 @@ const HEART_TEXT = `하트 무늬 · 15코로 시작
 async function openTextChart(defName) {
   const foot = h('div', { class: 'sheetfoot' }), s = openSheet('서술로 차트 만들기', { tall: true, footer: foot });
   const nm = h('input', { class: 'inp', placeholder: '예: 몸통', value: defName || '' });
-  const ta = h('textarea', { class: 'inp', rows: 7, placeholder: '예)\n(몸통 1단 겉면) >> 안1, (겉1, 안1)*2번 반복, 마커걸기, 마지막 5코 남을 때까지 겉, 마커걸기, (안1, 겉1)*2번 반복, 겉1. 총 콧수는 40코\n(몸통 2단 안면) >> 안1, (안1, 겉1)*2번 반복, 마커넘기기, 다음마커까지 안, 마커넘기기, (겉1, 안1)*2번 반복, 안1' });
-  const totIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', placeholder: '예: 40', style: 'max-width:120px' });
+  const ta = h('textarea', { class: 'inp', rows: 7, placeholder: '예)\n1단(겉면): 겉 15\n2단(안면): 안 15\n3단(겉면): 겉 7, 안 1, 겉 7\n4단(안면): 안 6, 겉 3, 안 6\n…' });
+  const totIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', placeholder: '예: 15', style: 'max-width:120px' });
   let mode = 'flat', rep = 'none';
   const modeSeg = seg([[ 'flat', '단면'], ['round', '원통']], () => mode, v => { mode = v; upd(); });
   const fromIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', style: 'width:70px' }), toIn = h('input', { class: 'inp', type: 'number', inputmode: 'numeric', style: 'width:70px' });
@@ -3488,7 +3490,7 @@ async function openTextChart(defName) {
   const issuesEl = h('div', { class: 'tcissues' }), prev = h('div', { class: 'tcprev' });
   const L = t => h('label', { class: 'lab' }, t);
   s.body.append(h('p', { class: 'hint' }, '단마다 한 줄씩 붙여 넣으면 차트를 그려 주고, 형광펜·단 풀이·콧수까지 바로 쓸 수 있는 부위로 만들어 줘요.'),
-    h('div', { class: 'field' }, L('이름'), nm), h('div', { class: 'field' }, h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, L('서술 도안'), h('button', { class: 'btn sm', type: 'button', onclick: () => { ta.value = HEART_TEXT; autoFilled = false; if (!nm.value) nm.value = '하트'; totIn.value = ''; upd(); } }, '♡ 하트 예시 넣어 보기')), ta),
+    h('div', { class: 'field' }, L('이름'), nm), h('div', { class: 'field' }, h('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, L('서술 도안'), h('button', { class: 'exbtn', type: 'button', onclick: () => { ta.value = HEART_TEXT; autoFilled = false; if (!nm.value) nm.value = '하트'; totIn.value = ''; upd(); } }, '♡ 예시 넣기')), ta, h('p', { class: 'hint' }, '늘림단·줄임단도 읽고 단마다 콧수를 자동으로 계산해요.')),
     h('div', { class: 'qgrid' }, h('div', { class: 'q' }, L('시작 콧수'), totIn), h('div', { class: 'q' }, L('뜨는 방식'), modeSeg)),
     h('div', { class: 'field' }, L('반복'), repSeg, repBox), issuesEl, prev);
   let built = null, t = null, autoFilled = false, lastAutoTot = null;
